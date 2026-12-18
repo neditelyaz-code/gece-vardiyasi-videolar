@@ -13,3 +13,5 @@ Bu repo, "Gizemli Hikayeler" YouTube kanalı için hazır videoları ve paylaş�
 
 Durum (18 Aralık 2026, gece): 11 birinci bölüm repoda. 2. bölümler önceki oturumda hazırlanıyor ve bittikçe buraya ekleniyor.
 Hiçbir şey henüz YouTube'a yüklenmedi. `bank` 19 Aralık 19:00'da yayınlanacağı için en geç 19 Aralık 18:30'a kadar yüklenmiş olmalı.
+
+Video üretim hattı (kod): özel repo `neditelyaz-code/viral-shorts-pipeline`. Yeni bölüm yapmak için o repoyu da oturuma ekle; README.md nasıl çalıştığını anlatır.
