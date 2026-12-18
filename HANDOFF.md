@@ -11,7 +11,7 @@ Bu repo, "Gizemli Hikayeler" YouTube kanalı için hazır videoları ve paylaş�
   - Yükleme sonrası `queue.json` güncellenir; commit edip `main` dalına push et.
 - `post_instagram.py`: Instagram Reels için, henüz token yok, denenmedi.
 
-Durum (18 Aralık 2026, gece): 11 birinci bölüm repoda. 2. bölümler önceki oturumda hazırlanıyor ve bittikçe buraya ekleniyor.
+Durum (18 Aralık 2026, gece): 11 birinci bölüm repoda. 2. bölümler (bank2, love2, …, dedi2) henüz yapılmadı; kullanıcı isteyince pipeline reposundaki `src/postready.sh` ile yapılıp buraya eklenecek.
 Hiçbir şey henüz YouTube'a yüklenmedi. `bank` 19 Aralık 19:00'da yayınlanacağı için en geç 19 Aralık 18:30'a kadar yüklenmiş olmalı.
 
 Video üretim hattı (kod): özel repo `neditelyaz-code/viral-shorts-pipeline`. Yeni bölüm yapmak için o repoyu da oturuma ekle; README.md nasıl çalıştığını anlatır.
