@@ -51,6 +51,27 @@ def sign_in():
     sys.exit("sign-in timed out")
 
 
+EXPECTED_CHANNEL = "Gizemli Hikayeler"
+
+
+def check_channel(token):
+    """Stop unless the signed-in account's channel is EXPECTED_CHANNEL."""
+    req = urllib.request.Request("https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true",
+                                 headers={"Authorization": f"Bearer {token}"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            items = json.loads(r.read()).get("items", [])
+    except urllib.error.HTTPError as e:
+        sys.exit(f"channel check failed ({e.code}): {e.read().decode()[:400]}\n"
+                 "The account you signed in with probably has no YouTube channel.")
+    if not items:
+        sys.exit("The signed-in account has no YouTube channel. Sign in again and pick the channel account.")
+    title = items[0]["snippet"]["title"]
+    print(f"signed-in channel: {title} ({items[0]['id']})", flush=True)
+    if title.strip() != EXPECTED_CHANNEL:
+        sys.exit(f"Wrong channel: expected '{EXPECTED_CHANNEL}', got '{title}'. Nothing uploaded.")
+
+
 def meta(name):
     txt = open(os.path.join(HERE, "videos", name + ".txt"), encoding="utf-8").read()
     title = txt.split("BAŞLIK / TITLE:\n", 1)[1].split("\n", 1)[0].strip()
@@ -102,6 +123,7 @@ def main():
     if a.dry_run:
         return
     token = sign_in()
+    check_channel(token)
     for q, t in plan:
         res = upload(token, os.path.join(HERE, "videos", q["name"] + ".mp4"), *meta(q["name"]),
                      t.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
