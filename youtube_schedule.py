@@ -1,7 +1,9 @@
 """Upload the videos in queue.json to YouTube as private Shorts, each scheduled to go public one day apart.
 
 Usage:
-  python3 youtube_schedule.py --start 2026-12-19 --hour 19 [--dry-run]
+  python3 youtube_schedule.py [--dry-run]
+Publish times come from queue.json ("publish_at"). Only videos present in videos/ and not yet
+uploaded are uploaded; run it again later to upload the rest.
 Needs env YT_CLIENT_ID and YT_CLIENT_SECRET (OAuth client type "TVs and Limited Input devices").
 Sign-in: prints a code; open google.com/device, sign in with the channel's account, enter the code.
 Scope: https://www.googleapis.com/auth/youtube (the device flow does not allow youtube.upload).
@@ -83,20 +85,20 @@ def upload(token, path, title, desc, publish_at):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--start", required=True, help="first publish date, YYYY-MM-DD (Istanbul)")
-    ap.add_argument("--hour", type=int, default=19)
-    ap.add_argument("--minute", type=int, default=0)
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     qpath = os.path.join(HERE, "queue.json")
     queue = json.load(open(qpath, encoding="utf-8"))
-    todo = [q for q in queue if not q.get("posted_youtube")]
-    day0 = datetime.datetime.strptime(a.start, "%Y-%m-%d").replace(hour=a.hour, minute=a.minute, tzinfo=TR)
-    if day0 <= datetime.datetime.now(TR) + datetime.timedelta(minutes=30):
-        sys.exit("start time must be at least 30 minutes in the future")
-    plan = [(q, day0 + datetime.timedelta(days=i)) for i, q in enumerate(todo)]
-    for q, t in plan:
-        print(t.strftime("%Y-%m-%d %H:%M"), q["name"], "|", meta(q["name"])[0])
+    now = datetime.datetime.now(TR)
+    plan = []
+    for q in queue:
+        t = datetime.datetime.fromisoformat(q["publish_at"])
+        have = os.path.exists(os.path.join(HERE, "videos", q["name"] + ".mp4"))
+        state = "done" if q.get("posted_youtube") else ("missing video" if not have else
+                ("TOO LATE" if t <= now + datetime.timedelta(minutes=30) else "upload"))
+        print(t.strftime("%Y-%m-%d %H:%M"), q["name"], state)
+        if state == "upload":
+            plan.append((q, t))
     if a.dry_run:
         return
     token = sign_in()
